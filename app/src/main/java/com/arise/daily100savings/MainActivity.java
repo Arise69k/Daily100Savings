@@ -17,7 +17,7 @@ import java.util.*;
 
 public class MainActivity extends Activity {
  static final int GOAL=50000, DAILY=100, START=300, START_DAYS=3;
- static final int BG=0xFF0B1020, CARD=0xFF151F33, MUTED=0xFFA5B4C7, WHITE=0xFFF8FAFC, GREEN=0xFF34D399, BLUE=0xFF8AB4FF, RED=0xFFFB7185;
+ static final int BG=0xFF0B1020, CARD=0xFF151F33, MUTED=0xFFA5B4C7, WHITE=0xFFF8FAFC, GREEN=0xFF34D399, BLUE=0xFF38BDF8, YELLOW=0xFFFFD93D, RED=0xFFFB7185;
  SharedPreferences prefs; LinearLayout root; TextView daysLeft,completed,missed,status,todayText,dateText,percent,leftText,reminderInfo; ProgressBar bar; Button save,undo;
  int dp(int n){return (int)(n*getResources().getDisplayMetrics().density);}
  String today(){return new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());}
@@ -74,11 +74,11 @@ public class MainActivity extends Activity {
   save.setOnClickListener(v->{if(savedToday()||missedToday()||left()<=0)return;Set<String>d=entries();d.add(today());prefs.edit().putStringSet("days",d).apply();ReminderScheduler.scheduleNextDay(this);refresh();Toast.makeText(this,"Well done! Today's Rs. 100 is recorded.",Toast.LENGTH_SHORT).show();});
   undo.setOnClickListener(v->{Set<String>d=entries();d.remove(today());prefs.edit().putStringSet("days",d).apply();ReminderScheduler.resume(this);refresh();});
 
-  LinearLayout progress=card();progress.addView(heading("OVERALL PROGRESS"));
+  LinearLayout progress=card();GradientDrawable progressBg=shape(0xFF142944,22);progressBg.setStroke(dp(1),0xFF28618E);progress.setBackground(progressBg);progress.addView(text("OVERALL PROGRESS",12,BLUE,true));
   LinearLayout progressHeader=new LinearLayout(this);progressHeader.setGravity(Gravity.CENTER_VERTICAL);
-  percent=text("",25,GREEN,true);progressHeader.addView(percent,new LinearLayout.LayoutParams(0,-2,1));
-  progressHeader.addView(text("TARGET  Rs. 50,000",11,MUTED,true));LinearLayout.LayoutParams ph=new LinearLayout.LayoutParams(-1,-2);ph.topMargin=dp(7);progress.addView(progressHeader,ph);
-  bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(GOAL);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(GREEN));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF2A3A52));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(9));bp.topMargin=dp(12);progress.addView(bar,bp);add(progress,dp(14));
+  percent=text("",25,YELLOW,true);progressHeader.addView(percent,new LinearLayout.LayoutParams(0,-2,1));
+  progressHeader.addView(text("TARGET  Rs. 50,000",11,BLUE,true));LinearLayout.LayoutParams ph=new LinearLayout.LayoutParams(-1,-2);ph.topMargin=dp(7);progress.addView(progressHeader,ph);
+  bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(GOAL);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF24496B));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(9));bp.topMargin=dp(12);progress.addView(bar,bp);add(progress,dp(14));
 
   LinearLayout stats=card();stats.addView(heading("YOUR TRACK RECORD"));
   LinearLayout statRow=new LinearLayout(this);statRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
  }
  void refresh(){
   int t=total(),r=left(),d=daysLeftCount(),p=t*100/GOAL;
-  daysLeft.setText(""+d);completed.setText(""+done());missed.setText(""+set("missed").size());bar.setProgress(t);percent.setText(p+"% COMPLETE");
+  daysLeft.setText(""+d);completed.setText(""+done());missed.setText(""+set("missed").size());bar.setProgress(t,true);percent.setText(p+"% COMPLETE");
   // Project from the next available saving day; missed days naturally move the estimate forward.
   Calendar finish=Calendar.getInstance();if(savedToday()||missedToday())finish.add(Calendar.DAY_OF_YEAR,1);finish.add(Calendar.DAY_OF_YEAR,Math.max(0,d-1));
   dateText.setText(new SimpleDateFormat("EEEE, d MMMM yyyy",Locale.getDefault()).format(finish.getTime()));
