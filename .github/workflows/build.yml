@@ -22,8 +22,11 @@ jobs:
           gradle-version: '8.9'
       - name: Accept Android SDK licenses and install packages
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          echo "Using SDK manager: $SDKMANAGER"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
       - name: Build APK
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
