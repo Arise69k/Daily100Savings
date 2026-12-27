@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
  void add(View v,int top){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(top);root.addView(v,p);}
  void gap(LinearLayout l,int h){View v=new View(this);l.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
  TextView heading(String s){return text(s,12,MUTED,true);}
- Button button(String s,int color,int fg){Button b=new Button(this);b.setText(s);b.setTextSize(14);b.setAllCaps(false);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setTextColor(fg);b.setBackground(shape(color,16));b.setPadding(dp(12),0,dp(12),0);b.setMinHeight(dp(54));return b;}
+ Button button(String s,int color,int fg){Button b=new Button(this);b.setText(s);b.setTextSize(14);b.setAllCaps(false);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setTextColor(fg);b.setGravity(Gravity.CENTER);b.setIncludeFontPadding(false);b.setLetterSpacing(0.015f);b.setPadding(dp(16),0,dp(16),0);b.setMinHeight(dp(54));b.setMinimumHeight(dp(54));GradientDrawable base=shape(color,16);base.setStroke(dp(1),0x24FFFFFF);GradientDrawable mask=shape(Color.WHITE,16);b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x35FFFFFF),base,mask));b.setElevation(dp(2));b.setStateListAnimator(null);b.setClickable(true);b.setFocusable(true);return b;}
  @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);prefs=getSharedPreferences("savings",MODE_PRIVATE);build();askNotifications();ReminderScheduler.resume(this);}
  void build(){
   ScrollView sc=new ScrollView(this);sc.setFillViewport(true);root=column();root.setPadding(dp(20),dp(22),dp(20),dp(30));root.setBackgroundColor(BG);sc.addView(root);setContentView(sc);
