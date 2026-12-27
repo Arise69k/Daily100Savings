@@ -39,43 +39,58 @@ public class MainActivity extends Activity {
  Button button(String s,int color,int fg){Button b=new Button(this);b.setText(s);b.setTextSize(14);b.setAllCaps(false);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setTextColor(fg);b.setGravity(Gravity.CENTER);b.setIncludeFontPadding(false);b.setLetterSpacing(0.015f);b.setPadding(dp(16),0,dp(16),0);b.setMinHeight(dp(54));b.setMinimumHeight(dp(54));GradientDrawable base=shape(color,16);base.setStroke(dp(1),0x24FFFFFF);GradientDrawable mask=shape(Color.WHITE,16);b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x35FFFFFF),base,mask));b.setElevation(dp(2));b.setStateListAnimator(null);b.setClickable(true);b.setFocusable(true);return b;}
  @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);prefs=getSharedPreferences("savings",MODE_PRIVATE);build();askNotifications();ReminderScheduler.resume(this);}
  void build(){
-  ScrollView sc=new ScrollView(this);sc.setFillViewport(true);root=column();root.setPadding(dp(20),dp(20),dp(20),dp(30));root.setBackgroundColor(BG);sc.addView(root);setContentView(sc);
-  LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);top.setOrientation(0);
-  LinearLayout brand=column();brand.addView(text("YOUR DAILY MONEY HABIT",11,GREEN,true));brand.addView(text("Daily 100",30,WHITE,true));top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
-  TextView badge=text("Rs. 50K GOAL",11,BLUE,true);badge.setPadding(dp(13),dp(10),dp(13),dp(10));badge.setBackground(shape(0xFF1D2B45,30));top.addView(badge);add(top,0);
-  add(text("Every saved day brings the finish line closer.",14,MUTED,false),5);
+  ScrollView sc=new ScrollView(this);sc.setFillViewport(true);sc.setClipToPadding(false);
+  root=column();root.setPadding(dp(18),dp(18),dp(18),dp(30));root.setBackgroundColor(BG);sc.addView(root);setContentView(sc);
 
-  LinearLayout hero=card();hero.setPadding(dp(20),dp(20),dp(20),dp(20));hero.addView(heading("YOUR COUNTDOWN"));
-  daysLeft=text("0",54,GREEN,true);LinearLayout.LayoutParams big=new LinearLayout.LayoutParams(-1,-2);big.topMargin=dp(3);hero.addView(daysLeft,big);
-  hero.addView(text("saving days to go",15,WHITE,true));gap(hero,16);
-  View line=new View(this);line.setBackgroundColor(0xFF30415A);hero.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));gap(hero,13);
-  hero.addView(heading("YOU'RE ON TRACK TO FINISH"));
-  dateText=text("",20,WHITE,true);LinearLayout.LayoutParams dateP=new LinearLayout.LayoutParams(-1,-2);dateP.topMargin=dp(6);hero.addView(dateText,dateP);
-  leftText=text("",13,MUTED,false);LinearLayout.LayoutParams leftP=new LinearLayout.LayoutParams(-1,-2);leftP.topMargin=dp(5);hero.addView(leftText,leftP);add(hero,20);
+  LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
+  LinearLayout brand=column();brand.addView(text("YOUR SAVINGS JOURNEY",10,GREEN,true));brand.addView(text("Daily 100",30,WHITE,true));
+  header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+  TextView goalPill=text("GOAL  ·  Rs. 50,000",11,BLUE,true);goalPill.setPadding(dp(12),dp(10),dp(12),dp(10));goalPill.setBackground(shape(0xFF1D2B45,30));header.addView(goalPill);add(header,0);
+  add(text("One small step every day.",14,MUTED,false),4);
 
-  LinearLayout today=card();today.addView(heading("TODAY'S MOVE"));
-  status=text("",19,WHITE,true);LinearLayout.LayoutParams stp=new LinearLayout.LayoutParams(-1,-2);stp.topMargin=dp(8);today.addView(status,stp);
-  todayText=text("",13,MUTED,false);LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.topMargin=dp(4);today.addView(todayText,tp);
-  save=button("I SAVED TODAY  ·  Rs. 100",GREEN,0xFF06291E);LinearLayout.LayoutParams sbp=new LinearLayout.LayoutParams(-1,dp(58));sbp.topMargin=dp(18);today.addView(save,sbp);
-  undo=button("UNDO TODAY'S SAVING",0xFF263750,WHITE);LinearLayout.LayoutParams ubp=new LinearLayout.LayoutParams(-1,dp(50));ubp.topMargin=dp(10);today.addView(undo,ubp);add(today,14);
-  save.setOnClickListener(v->{if(savedToday()||missedToday()||left()<=0)return;Set<String>d=entries();d.add(today());prefs.edit().putStringSet("days",d).apply();ReminderScheduler.scheduleNextDay(this);refresh();Toast.makeText(this,"Great work! Today's Rs. 100 is recorded.",Toast.LENGTH_SHORT).show();});
+  // Hero countdown: highest visual priority.
+  LinearLayout hero=column();hero.setPadding(dp(22),dp(21),dp(22),dp(21));
+  GradientDrawable heroBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF173B4A,0xFF17304A,0xFF202B50});heroBg.setCornerRadius(dp(26));heroBg.setStroke(dp(1),0xFF386074);hero.setBackground(heroBg);
+  LinearLayout heroTop=new LinearLayout(this);heroTop.setGravity(Gravity.CENTER_VERTICAL);
+  heroTop.addView(text("YOUR FINISH-LINE COUNTDOWN",10,0xFFB9D8E2,true),new LinearLayout.LayoutParams(0,-2,1));
+  TextView live=text("IN PROGRESS",9,0xFFB7F7DF,true);live.setPadding(dp(9),dp(6),dp(9),dp(6));live.setBackground(shape(0x3334D399,30));heroTop.addView(live);hero.addView(heroTop);
+  LinearLayout numberRow=new LinearLayout(this);numberRow.setGravity(Gravity.BOTTOM);
+  daysLeft=text("0",64,0xFF76F0C2,true);daysLeft.setIncludeFontPadding(false);numberRow.addView(daysLeft);
+  TextView daysLabel=text(" DAYS\nLEFT",13,WHITE,true);daysLabel.setGravity(Gravity.BOTTOM);daysLabel.setPadding(dp(8),0,0,dp(8));numberRow.addView(daysLabel);LinearLayout.LayoutParams nr=new LinearLayout.LayoutParams(-1,-2);nr.topMargin=dp(7);hero.addView(numberRow,nr);
+  View divider=new View(this);divider.setBackgroundColor(0x557DB3C0);LinearLayout.LayoutParams dv=new LinearLayout.LayoutParams(-1,dp(1));dv.topMargin=dp(14);hero.addView(divider,dv);
+  LinearLayout dateRow=new LinearLayout(this);dateRow.setGravity(Gravity.CENTER_VERTICAL);dateRow.setPadding(0,dp(13),0,0);
+  TextView calendar=text("FINISH DATE",9,0xFFB9D8E2,true);dateRow.addView(calendar);
+  dateText=text("",15,WHITE,true);dateText.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);dateRow.addView(dateText,new LinearLayout.LayoutParams(0,-2,1));hero.addView(dateRow);
+  leftText=text("",12,0xFFB9D8E2,false);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(8);hero.addView(leftText,lp);
+  add(hero,dp(20));
+
+  // Today's action is isolated and unmistakable.
+  LinearLayout action=card();action.setPadding(dp(19),dp(18),dp(19),dp(18));
+  action.addView(heading("TODAY"));
+  status=text("",18,WHITE,true);LinearLayout.LayoutParams statusP=new LinearLayout.LayoutParams(-1,-2);statusP.topMargin=dp(7);action.addView(status,statusP);
+  todayText=text("",12,MUTED,false);LinearLayout.LayoutParams todayP=new LinearLayout.LayoutParams(-1,-2);todayP.topMargin=dp(4);action.addView(todayText,todayP);
+  save=button("SAVE TODAY  ·  Rs. 100",GREEN,0xFF06291E);LinearLayout.LayoutParams saveP=new LinearLayout.LayoutParams(-1,dp(58));saveP.topMargin=dp(17);action.addView(save,saveP);
+  undo=button("Undo today's entry",0xFF263750,WHITE);LinearLayout.LayoutParams undoP=new LinearLayout.LayoutParams(-1,dp(46));undoP.topMargin=dp(9);action.addView(undo,undoP);add(action,dp(14));
+  save.setOnClickListener(v->{if(savedToday()||missedToday()||left()<=0)return;Set<String>d=entries();d.add(today());prefs.edit().putStringSet("days",d).apply();ReminderScheduler.scheduleNextDay(this);refresh();Toast.makeText(this,"Well done! Today's Rs. 100 is recorded.",Toast.LENGTH_SHORT).show();});
   undo.setOnClickListener(v->{Set<String>d=entries();d.remove(today());prefs.edit().putStringSet("days",d).apply();ReminderScheduler.resume(this);refresh();});
 
-  LinearLayout progress=card();progress.addView(heading("YOUR PROGRESS"));
-  LinearLayout progressRow=new LinearLayout(this);progressRow.setGravity(Gravity.CENTER_VERTICAL);
-  percent=text("",26,GREEN,true);progressRow.addView(percent,new LinearLayout.LayoutParams(0,-2,1));progressRow.addView(text("of Rs. 50,000",13,MUTED,false));
-  LinearLayout.LayoutParams prp=new LinearLayout.LayoutParams(-1,-2);prp.topMargin=dp(8);progress.addView(progressRow,prp);
-  bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(GOAL);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(GREEN));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF2A3A52));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(9));bp.topMargin=dp(13);progress.addView(bar,bp);add(progress,14);
+  LinearLayout progress=card();progress.addView(heading("OVERALL PROGRESS"));
+  LinearLayout progressHeader=new LinearLayout(this);progressHeader.setGravity(Gravity.CENTER_VERTICAL);
+  percent=text("",25,GREEN,true);progressHeader.addView(percent,new LinearLayout.LayoutParams(0,-2,1));
+  progressHeader.addView(text("TARGET  Rs. 50,000",11,MUTED,true));LinearLayout.LayoutParams ph=new LinearLayout.LayoutParams(-1,-2);ph.topMargin=dp(7);progress.addView(progressHeader,ph);
+  bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(GOAL);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(GREEN));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF2A3A52));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(9));bp.topMargin=dp(12);progress.addView(bar,bp);add(progress,dp(14));
 
-  LinearLayout stats=card();stats.addView(heading("YOUR JOURNEY SO FAR"));
-  LinearLayout statRow=new LinearLayout(this);statRow.setOrientation(0);statRow.setGravity(Gravity.CENTER_VERTICAL);
-  LinearLayout s1=column(),s2=column(),s3=column();s1.addView(text("COMPLETED",10,MUTED,true));completed=text("0",25,GREEN,true);s1.addView(completed);
-  s2.addView(text("MISSED",10,MUTED,true));missed=text("0",25,RED,true);s2.addView(missed);s3.addView(text("GOAL",10,MUTED,true));s3.addView(text("500 days",18,WHITE,true));
-  statRow.addView(s1,new LinearLayout.LayoutParams(0,-2,1));statRow.addView(s2,new LinearLayout.LayoutParams(0,-2,1));statRow.addView(s3,new LinearLayout.LayoutParams(0,-2,1));LinearLayout.LayoutParams srp=new LinearLayout.LayoutParams(-1,-2);srp.topMargin=dp(12);stats.addView(statRow,srp);add(stats,14);
+  LinearLayout stats=card();stats.addView(heading("YOUR TRACK RECORD"));
+  LinearLayout statRow=new LinearLayout(this);statRow.setGravity(Gravity.CENTER_VERTICAL);
+  LinearLayout s1=column(),s2=column(),s3=column();
+  s1.addView(text("COMPLETED",9,MUTED,true));completed=text("0",27,GREEN,true);s1.addView(completed);
+  s2.addView(text("MISSED",9,MUTED,true));missed=text("0",27,RED,true);s2.addView(missed);
+  s3.addView(text("DAILY GOAL",9,MUTED,true));s3.addView(text("Rs. 100",17,WHITE,true));
+  statRow.addView(s1,new LinearLayout.LayoutParams(0,-2,1));statRow.addView(s2,new LinearLayout.LayoutParams(0,-2,1));statRow.addView(s3,new LinearLayout.LayoutParams(0,-2,1));LinearLayout.LayoutParams sr=new LinearLayout.LayoutParams(-1,-2);sr.topMargin=dp(12);stats.addView(statRow,sr);add(stats,dp(14));
 
-  LinearLayout reminders=card();reminders.addView(heading("DAILY REMINDERS"));
-  TextView reminderCopy=text("We'll remind you every hour from 12:00 AM, with a final reminder at 8:10 PM. Saving early pauses reminders for the day.",13,WHITE,false);LinearLayout.LayoutParams rc=new LinearLayout.LayoutParams(-1,-2);rc.topMargin=dp(8);reminders.addView(reminderCopy,rc);
-  reminderInfo=text("",12,GREEN,false);LinearLayout.LayoutParams ri=new LinearLayout.LayoutParams(-1,-2);ri.topMargin=dp(9);reminders.addView(reminderInfo,ri);add(reminders,14);
+  LinearLayout reminders=card();reminders.addView(heading("REMINDERS"));
+  TextView reminderCopy=text("Hourly reminders start at midnight. The final reminder is at 8:10 PM. Saving for the day pauses reminders.",13,WHITE,false);LinearLayout.LayoutParams rc=new LinearLayout.LayoutParams(-1,-2);rc.topMargin=dp(8);reminders.addView(reminderCopy,rc);
+  reminderInfo=text("",12,GREEN,false);LinearLayout.LayoutParams ri=new LinearLayout.LayoutParams(-1,-2);ri.topMargin=dp(9);reminders.addView(reminderInfo,ri);add(reminders,dp(14));
   refresh();
  }
  void refresh(){
