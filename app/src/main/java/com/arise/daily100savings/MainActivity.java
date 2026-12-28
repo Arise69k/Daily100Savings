@@ -48,21 +48,25 @@ public class MainActivity extends Activity {
   TextView goalPill=text("GOAL  ·  Rs. 50,000",11,BLUE,true);goalPill.setPadding(dp(12),dp(10),dp(12),dp(10));goalPill.setBackground(shape(0xFF1D2B45,30));header.addView(goalPill);add(header,0);
   add(text("One small step every day.",14,MUTED,false),4);
 
-  // Hero countdown: highest visual priority.
-  LinearLayout hero=column();hero.setPadding(dp(22),dp(21),dp(22),dp(21));
+  // One unified goal dashboard: countdown, finish date and live progress.
+  LinearLayout hero=column();hero.setPadding(dp(20),dp(19),dp(20),dp(19));
   GradientDrawable heroBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF173B4A,0xFF17304A,0xFF202B50});heroBg.setCornerRadius(dp(26));heroBg.setStroke(dp(1),0xFF386074);hero.setBackground(heroBg);
   LinearLayout heroTop=new LinearLayout(this);heroTop.setGravity(Gravity.CENTER_VERTICAL);
-  heroTop.addView(text("YOUR FINISH-LINE COUNTDOWN",10,0xFFB9D8E2,true),new LinearLayout.LayoutParams(0,-2,1));
+  heroTop.addView(text("YOUR SAVINGS GOAL",11,0xFFB9D8E2,true),new LinearLayout.LayoutParams(0,-2,1));
   TextView live=text("IN PROGRESS",9,0xFFB7F7DF,true);live.setPadding(dp(9),dp(6),dp(9),dp(6));live.setBackground(shape(0x3334D399,30));heroTop.addView(live);hero.addView(heroTop);
   LinearLayout numberRow=new LinearLayout(this);numberRow.setGravity(Gravity.BOTTOM);
-  daysLeft=text("0",64,0xFF76F0C2,true);daysLeft.setIncludeFontPadding(false);numberRow.addView(daysLeft);
-  TextView daysLabel=text(" DAYS\nLEFT",13,WHITE,true);daysLabel.setGravity(Gravity.BOTTOM);daysLabel.setPadding(dp(8),0,0,dp(8));numberRow.addView(daysLabel);LinearLayout.LayoutParams nr=new LinearLayout.LayoutParams(-1,-2);nr.topMargin=dp(7);hero.addView(numberRow,nr);
+  daysLeft=text("0",58,0xFF76F0C2,true);daysLeft.setIncludeFontPadding(false);numberRow.addView(daysLeft);
+  TextView daysLabel=text(" DAYS LEFT",13,WHITE,true);daysLabel.setGravity(Gravity.BOTTOM);daysLabel.setPadding(dp(8),0,0,dp(8));numberRow.addView(daysLabel);LinearLayout.LayoutParams nr=new LinearLayout.LayoutParams(-1,-2);nr.topMargin=dp(5);hero.addView(numberRow,nr);
+  LinearLayout dateRow=new LinearLayout(this);dateRow.setGravity(Gravity.CENTER_VERTICAL);dateRow.setPadding(0,dp(12),0,0);
+  TextView calendar=text("GOAL ACHIEVED BY",9,0xFFB9D8E2,true);dateRow.addView(calendar);
+  dateText=text("",14,WHITE,true);dateText.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);dateRow.addView(dateText,new LinearLayout.LayoutParams(0,-2,1));hero.addView(dateRow);
   View divider=new View(this);divider.setBackgroundColor(0x557DB3C0);LinearLayout.LayoutParams dv=new LinearLayout.LayoutParams(-1,dp(1));dv.topMargin=dp(14);hero.addView(divider,dv);
-  LinearLayout dateRow=new LinearLayout(this);dateRow.setGravity(Gravity.CENTER_VERTICAL);dateRow.setPadding(0,dp(13),0,0);
-  TextView calendar=text("FINISH DATE",9,0xFFB9D8E2,true);dateRow.addView(calendar);
-  dateText=text("",15,WHITE,true);dateText.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);dateRow.addView(dateText,new LinearLayout.LayoutParams(0,-2,1));hero.addView(dateRow);
-  leftText=text("",12,0xFFB9D8E2,false);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(8);hero.addView(leftText,lp);
-  add(hero,dp(20));
+  LinearLayout progressHeader=new LinearLayout(this);progressHeader.setGravity(Gravity.CENTER_VERTICAL);
+  percent=text("",22,YELLOW,true);progressHeader.addView(percent,new LinearLayout.LayoutParams(0,-2,1));
+  progressHeader.addView(text("OF Rs. 50,000",10,0xFFB9D8E2,true));LinearLayout.LayoutParams ph=new LinearLayout.LayoutParams(-1,-2);ph.topMargin=dp(13);hero.addView(progressHeader,ph);
+  bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(1000);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF24496B));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(10));bp.topMargin=dp(9);hero.addView(bar,bp);
+  leftText=text("",11,0xFFB9D8E2,false);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(9);hero.addView(leftText,lp);
+  add(hero,dp(18));
 
   // Today's action is isolated and unmistakable.
   LinearLayout action=card();action.setPadding(dp(19),dp(18),dp(19),dp(18));
@@ -73,12 +77,6 @@ public class MainActivity extends Activity {
   undo=button("Undo today's entry",0xFF263750,WHITE);LinearLayout.LayoutParams undoP=new LinearLayout.LayoutParams(-1,dp(46));undoP.topMargin=dp(9);action.addView(undo,undoP);add(action,dp(14));
   save.setOnClickListener(v->{if(savedToday()||missedToday()||left()<=0)return;Set<String>d=entries();d.add(today());prefs.edit().putStringSet("days",d).apply();ReminderScheduler.scheduleNextDay(this);((android.app.NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(1001);refresh();Toast.makeText(this,"Well done! Today's Rs. 100 is recorded.",Toast.LENGTH_SHORT).show();});
   undo.setOnClickListener(v->{Set<String>d=entries();d.remove(today());prefs.edit().putStringSet("days",d).apply();ReminderScheduler.resume(this);refresh();});
-
-  LinearLayout progress=card();GradientDrawable progressBg=shape(0xFF142944,22);progressBg.setStroke(dp(1),0xFF28618E);progress.setBackground(progressBg);progress.addView(text("OVERALL PROGRESS",12,BLUE,true));
-  LinearLayout progressHeader=new LinearLayout(this);progressHeader.setGravity(Gravity.CENTER_VERTICAL);
-  percent=text("",25,YELLOW,true);progressHeader.addView(percent,new LinearLayout.LayoutParams(0,-2,1));
-  progressHeader.addView(text("TARGET  Rs. 50,000",11,BLUE,true));LinearLayout.LayoutParams ph=new LinearLayout.LayoutParams(-1,-2);ph.topMargin=dp(7);progress.addView(progressHeader,ph);
-  bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(1000);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF24496B));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(9));bp.topMargin=dp(12);progress.addView(bar,bp);add(progress,dp(14));
 
   LinearLayout stats=card();stats.addView(heading("YOUR TRACK RECORD"));
   LinearLayout statRow=new LinearLayout(this);statRow.setGravity(Gravity.CENTER_VERTICAL);
