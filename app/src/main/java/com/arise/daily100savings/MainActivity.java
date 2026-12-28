@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
   LinearLayout progressHeader=new LinearLayout(this);progressHeader.setGravity(Gravity.CENTER_VERTICAL);
   percent=text("",25,YELLOW,true);progressHeader.addView(percent,new LinearLayout.LayoutParams(0,-2,1));
   progressHeader.addView(text("TARGET  Rs. 50,000",11,BLUE,true));LinearLayout.LayoutParams ph=new LinearLayout.LayoutParams(-1,-2);ph.topMargin=dp(7);progress.addView(progressHeader,ph);
-  bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(GOAL);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF24496B));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(9));bp.topMargin=dp(12);progress.addView(bar,bp);add(progress,dp(14));
+  bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(1000);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF24496B));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(9));bp.topMargin=dp(12);progress.addView(bar,bp);add(progress,dp(14));
 
   LinearLayout stats=card();stats.addView(heading("YOUR TRACK RECORD"));
   LinearLayout statRow=new LinearLayout(this);statRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -94,8 +94,8 @@ public class MainActivity extends Activity {
   refresh();
  }
  void refresh(){
-  int t=total(),r=left(),d=daysLeftCount(),p=t*100/GOAL;
-  daysLeft.setText(""+d);completed.setText(""+done());missed.setText(""+set("missed").size());bar.setProgress(t,true);percent.setText(p+"% COMPLETE");
+  int t=total(),r=left(),d=daysLeftCount();double p=t*100.0/GOAL;
+  daysLeft.setText(""+d);completed.setText(""+done());missed.setText(""+set("missed").size());bar.setProgress((int)Math.round(t*1000.0/GOAL),true);percent.setText(String.format(Locale.US,"%.1f%% COMPLETE",p));
   // Project from the next available saving day; missed days naturally move the estimate forward.
   Calendar finish=Calendar.getInstance();if(savedToday()||missedToday())finish.add(Calendar.DAY_OF_YEAR,1);finish.add(Calendar.DAY_OF_YEAR,Math.max(0,d-1));
   dateText.setText(new SimpleDateFormat("EEEE, d MMMM yyyy",Locale.getDefault()).format(finish.getTime()));
