@@ -7,6 +7,8 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -19,7 +21,7 @@ public class MainActivity extends Activity {
  static final int GOAL=50000, DAILY=100, START=300, START_DAYS=3;
  static final int BG=0xFF0B1020, CARD=0xFF151F33, MUTED=0xFFA5B4C7, WHITE=0xFFF8FAFC, GREEN=0xFF34D399, BLUE=0xFF38BDF8, YELLOW=0xFFFFD93D, RED=0xFFFB7185;
  SharedPreferences prefs; LinearLayout root; TextView daysLeft,completed,missed,status,todayText,dateText,percent,leftText,reminderInfo; ProgressBar bar; Button save,undo;
- int dp(int n){return (int)(n*getResources().getDisplayMetrics().density);}
+ static final int PICK_NOTIFICATION_SOUND=41;\n MediaPlayer soundPreview;\n int dp(int n){return (int)(n*getResources().getDisplayMetrics().density);}
  String today(){return new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());}
  Set<String> set(String key){Set<String>s=prefs.getStringSet(key,Collections.emptySet());return new HashSet<>(s==null?Collections.emptySet():s);}
  Set<String> entries(){return set("days");}
@@ -102,5 +104,7 @@ public class MainActivity extends Activity {
   reminderInfo.setText(savedToday()?"Done for today — reminders paused.":missedToday()?"Deadline passed — next reminders start tomorrow at midnight.":"Next reminder follows the hourly schedule; final reminder 8:10 PM.");
  }
  void askNotifications(){if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},7);}
+ @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){super.onActivityResult(requestCode,resultCode,data);if(requestCode==PICK_NOTIFICATION_SOUND&&resultCode==RESULT_OK&&data!=null&&data.getData()!=null){Uri uri=data.getData();try{getContentResolver().takePersistableUriPermission(uri,data.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION));prefs.edit().putString("notification_sound_uri",uri.toString()).apply();Toast.makeText(this,"Custom notification sound saved",Toast.LENGTH_SHORT).show();build();}catch(Exception e){Toast.makeText(this,"Could not save access to this audio file",Toast.LENGTH_LONG).show();}}}
+ @Override protected void onDestroy(){if(soundPreview!=null){soundPreview.release();soundPreview=null;}super.onDestroy();}
  @Override protected void onResume(){super.onResume();if(prefs!=null&&root!=null)refresh();}
 }
