@@ -48,24 +48,22 @@ public class MainActivity extends Activity {
   TextView goalPill=text("GOAL  ·  Rs. 50,000",11,BLUE,true);goalPill.setPadding(dp(12),dp(10),dp(12),dp(10));goalPill.setBackground(shape(0xFF1D2B45,30));header.addView(goalPill);add(header,0);
   add(text("One small step every day.",14,MUTED,false),4);
 
-  // One unified goal dashboard: countdown, finish date and live progress.
-  LinearLayout hero=column();hero.setPadding(dp(20),dp(19),dp(20),dp(19));
+  // Compact dashboard: countdown first, then a single progress line ending at the goal.
+  LinearLayout hero=column();hero.setPadding(dp(20),dp(20),dp(20),dp(19));
   GradientDrawable heroBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF173B4A,0xFF17304A,0xFF202B50});heroBg.setCornerRadius(dp(26));heroBg.setStroke(dp(1),0xFF386074);hero.setBackground(heroBg);
-  LinearLayout heroTop=new LinearLayout(this);heroTop.setGravity(Gravity.CENTER_VERTICAL);
-  heroTop.addView(text("YOUR SAVINGS GOAL",11,0xFFB9D8E2,true),new LinearLayout.LayoutParams(0,-2,1));
-  TextView live=text("IN PROGRESS",9,0xFFB7F7DF,true);live.setPadding(dp(9),dp(6),dp(9),dp(6));live.setBackground(shape(0x3334D399,30));heroTop.addView(live);hero.addView(heroTop);
-  LinearLayout numberRow=new LinearLayout(this);numberRow.setGravity(Gravity.BOTTOM);
-  daysLeft=text("0",58,0xFF76F0C2,true);daysLeft.setIncludeFontPadding(false);numberRow.addView(daysLeft);
-  TextView daysLabel=text(" DAYS LEFT",13,WHITE,true);daysLabel.setGravity(Gravity.BOTTOM);daysLabel.setPadding(dp(8),0,0,dp(8));numberRow.addView(daysLabel);LinearLayout.LayoutParams nr=new LinearLayout.LayoutParams(-1,-2);nr.topMargin=dp(5);hero.addView(numberRow,nr);
-  LinearLayout dateRow=new LinearLayout(this);dateRow.setGravity(Gravity.CENTER_VERTICAL);dateRow.setPadding(0,dp(12),0,0);
-  TextView calendar=text("GOAL ACHIEVED BY",9,0xFFB9D8E2,true);dateRow.addView(calendar);
+  TextView daysCaption=text("DAYS LEFT",12,0xFFB9D8E2,true);daysCaption.setGravity(Gravity.CENTER);hero.addView(daysCaption);
+  daysLeft=text("0",58,0xFF76F0C2,true);daysLeft.setGravity(Gravity.CENTER);daysLeft.setIncludeFontPadding(false);LinearLayout.LayoutParams countP=new LinearLayout.LayoutParams(-1,-2);countP.topMargin=dp(2);hero.addView(daysLeft,countP);
+  LinearLayout dateRow=new LinearLayout(this);dateRow.setGravity(Gravity.CENTER_VERTICAL);dateRow.setPadding(0,dp(10),0,0);
+  TextView calendar=text("GOAL DATE",9,0xFFB9D8E2,true);dateRow.addView(calendar);
   dateText=text("",14,WHITE,true);dateText.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);dateRow.addView(dateText,new LinearLayout.LayoutParams(0,-2,1));hero.addView(dateRow);
-  View divider=new View(this);divider.setBackgroundColor(0x557DB3C0);LinearLayout.LayoutParams dv=new LinearLayout.LayoutParams(-1,dp(1));dv.topMargin=dp(14);hero.addView(divider,dv);
-  LinearLayout progressHeader=new LinearLayout(this);progressHeader.setGravity(Gravity.CENTER_VERTICAL);
-  percent=text("",22,YELLOW,true);progressHeader.addView(percent,new LinearLayout.LayoutParams(0,-2,1));
-  progressHeader.addView(text("OF Rs. 50,000",10,0xFFB9D8E2,true));LinearLayout.LayoutParams ph=new LinearLayout.LayoutParams(-1,-2);ph.topMargin=dp(13);hero.addView(progressHeader,ph);
-  bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(1000);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF24496B));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,dp(10));bp.topMargin=dp(9);hero.addView(bar,bp);
-  leftText=text("",11,0xFFB9D8E2,false);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(9);hero.addView(leftText,lp);
+  View divider=new View(this);divider.setBackgroundColor(0x557DB3C0);LinearLayout.LayoutParams dv=new LinearLayout.LayoutParams(-1,dp(1));dv.topMargin=dp(15);hero.addView(divider,dv);
+  LinearLayout progressLine=new LinearLayout(this);progressLine.setGravity(Gravity.CENTER_VERTICAL);
+  percent=text("",12,YELLOW,true);progressLine.addView(percent);
+  bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setMax(1000);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF24496B));
+  LinearLayout.LayoutParams barP=new LinearLayout.LayoutParams(0,dp(10),1);barP.leftMargin=dp(12);barP.rightMargin=dp(12);progressLine.addView(bar,barP);
+  TextView goalEnd=text("50,000",12,WHITE,true);progressLine.addView(goalEnd);
+  LinearLayout.LayoutParams progressP=new LinearLayout.LayoutParams(-1,-2);progressP.topMargin=dp(17);hero.addView(progressLine,progressP);
+  leftText=text("",11,0xFFB9D8E2,false);leftText.setGravity(Gravity.CENTER);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(10);hero.addView(leftText,lp);
   add(hero,dp(18));
 
   // Today's action is isolated and unmistakable.
@@ -93,11 +91,11 @@ public class MainActivity extends Activity {
  }
  void refresh(){
   int t=total(),r=left(),d=daysLeftCount();double p=t*100.0/GOAL;
-  daysLeft.setText(""+d);completed.setText(""+done());missed.setText(""+set("missed").size());bar.setProgress((int)Math.round(t*1000.0/GOAL),true);percent.setText(String.format(Locale.US,"%.1f%% COMPLETE",p));
+  daysLeft.setText(""+d);completed.setText(""+done());missed.setText(""+set("missed").size());bar.setProgress((int)Math.round(t*1000.0/GOAL),true);percent.setText(String.format(Locale.US,"%.1f%%",p));
   // Project from the next available saving day; missed days naturally move the estimate forward.
   Calendar finish=Calendar.getInstance();if(savedToday()||missedToday())finish.add(Calendar.DAY_OF_YEAR,1);finish.add(Calendar.DAY_OF_YEAR,Math.max(0,d-1));
   dateText.setText(new SimpleDateFormat("EEEE, d MMMM yyyy",Locale.getDefault()).format(finish.getTime()));
-  leftText.setText("Rs. "+String.format(Locale.US,"%,d",r)+" left to reach your goal");
+  leftText.setText("Rs. "+String.format(Locale.US,"%,d",r)+" remaining");
   todayText.setText(new SimpleDateFormat("EEEE  ·  d MMMM yyyy",Locale.getDefault()).format(new Date()));
   status.setText(r==0?"Goal achieved!":savedToday()?"Completed for today ✓":missedToday()?"Today was missed":"Your daily saving is still pending");
   save.setEnabled(!savedToday()&&!missedToday()&&r>0);save.setAlpha(save.isEnabled()?1f:.45f);undo.setEnabled(savedToday());undo.setAlpha(undo.isEnabled()?1f:.45f);
