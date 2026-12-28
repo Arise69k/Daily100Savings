@@ -91,6 +91,17 @@ public class MainActivity extends Activity {
   LinearLayout reminders=card();reminders.addView(heading("REMINDERS"));
   TextView reminderCopy=text("Hourly reminders start at midnight. The final reminder is at 8:10 PM. Saving for the day pauses reminders.",13,WHITE,false);LinearLayout.LayoutParams rc=new LinearLayout.LayoutParams(-1,-2);rc.topMargin=dp(8);reminders.addView(reminderCopy,rc);
   reminderInfo=text("",12,GREEN,false);LinearLayout.LayoutParams ri=new LinearLayout.LayoutParams(-1,-2);ri.topMargin=dp(9);reminders.addView(reminderInfo,ri);add(reminders,dp(14));
+
+  // Visible notification sound settings.
+  LinearLayout sound=card();sound.addView(heading("NOTIFICATION SOUND"));
+  TextView soundCopy=text("Choose the sound you want for your daily savings reminders.",13,WHITE,false);LinearLayout.LayoutParams soundCp=new LinearLayout.LayoutParams(-1,-2);soundCp.topMargin=dp(8);sound.addView(soundCopy,soundCp);
+  Button chooseSound=button("CHOOSE SOUND FROM PHONE",0xFF24527A,WHITE);LinearLayout.LayoutParams chooseP=new LinearLayout.LayoutParams(-1,dp(52));chooseP.topMargin=dp(13);sound.addView(chooseSound,chooseP);
+  chooseSound.setOnClickListener(v->{try{Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.addCategory(Intent.CATEGORY_OPENABLE);pick.setType("audio/*");pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(pick,PICK_NOTIFICATION_SOUND);}catch(Exception e){Toast.makeText(this,"No audio picker is available",Toast.LENGTH_SHORT).show();}});
+  Button defaultSound=button("USE DEFAULT SOUND",0xFF263750,WHITE);LinearLayout.LayoutParams defaultP=new LinearLayout.LayoutParams(-1,dp(48));defaultP.topMargin=dp(8);sound.addView(defaultSound,defaultP);
+  defaultSound.setOnClickListener(v->{prefs.edit().remove("notification_sound_uri").apply();Toast.makeText(this,"Default notification sound selected",Toast.LENGTH_SHORT).show();});
+  Button previewSound=button("PREVIEW SELECTED SOUND",0xFF244B3D,0xFFE7FFF3);LinearLayout.LayoutParams previewP=new LinearLayout.LayoutParams(-1,dp(48));previewP.topMargin=dp(8);sound.addView(previewSound,previewP);
+  previewSound.setOnClickListener(v->{try{if(soundPreview!=null){soundPreview.release();soundPreview=null;}String selected=prefs.getString("notification_sound_uri",null);if(selected!=null){soundPreview=new MediaPlayer();soundPreview.setDataSource(this,Uri.parse(selected));soundPreview.setOnCompletionListener(mp->{mp.release();if(soundPreview==mp)soundPreview=null;});soundPreview.prepare();soundPreview.start();}else{android.media.Ringtone tone=android.media.RingtoneManager.getRingtone(this,android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION));if(tone!=null)tone.play();else Toast.makeText(this,"No default notification sound is available",Toast.LENGTH_SHORT).show();}}catch(Exception e){Toast.makeText(this,"Could not preview this sound. Choose another audio file.",Toast.LENGTH_LONG).show();}});
+  add(sound,dp(14));
   refresh();
  }
  void refresh(){
