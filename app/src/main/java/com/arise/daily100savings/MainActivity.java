@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
   todayText=text("",12,MUTED,false);LinearLayout.LayoutParams todayP=new LinearLayout.LayoutParams(-1,-2);todayP.topMargin=dp(4);action.addView(todayText,todayP);
   save=button("SAVE TODAY  ·  Rs. 100",GREEN,0xFF06291E);LinearLayout.LayoutParams saveP=new LinearLayout.LayoutParams(-1,dp(58));saveP.topMargin=dp(17);action.addView(save,saveP);
   undo=button("Undo today's entry",0xFF263750,WHITE);LinearLayout.LayoutParams undoP=new LinearLayout.LayoutParams(-1,dp(46));undoP.topMargin=dp(9);action.addView(undo,undoP);add(action,dp(14));
-  save.setOnClickListener(v->{if(savedToday()||missedToday()||left()<=0)return;Set<String>d=entries();d.add(today());prefs.edit().putStringSet("days",d).apply();ReminderScheduler.scheduleNextDay(this);refresh();Toast.makeText(this,"Well done! Today's Rs. 100 is recorded.",Toast.LENGTH_SHORT).show();});
+  save.setOnClickListener(v->{if(savedToday()||missedToday()||left()<=0)return;Set<String>d=entries();d.add(today());prefs.edit().putStringSet("days",d).apply();ReminderScheduler.scheduleNextDay(this);((android.app.NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(1001);refresh();Toast.makeText(this,"Well done! Today's Rs. 100 is recorded.",Toast.LENGTH_SHORT).show();});
   undo.setOnClickListener(v->{Set<String>d=entries();d.remove(today());prefs.edit().putStringSet("days",d).apply();ReminderScheduler.resume(this);refresh();});
 
   LinearLayout progress=card();GradientDrawable progressBg=shape(0xFF142944,22);progressBg.setStroke(dp(1),0xFF28618E);progress.setBackground(progressBg);progress.addView(text("OVERALL PROGRESS",12,BLUE,true));
