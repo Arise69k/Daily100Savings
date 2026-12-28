@@ -11,6 +11,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 public class ReminderReceiver extends BroadcastReceiver {
  public static final String ACTION_SAVE_TODAY = "com.arise.daily100savings.SAVE_TODAY";
+ public static final String ACTION_RESTORE_REMINDER = "com.arise.daily100savings.RESTORE_REMINDER";
  private static String today(){return new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());}
  @Override public void onReceive(Context c,Intent i){
   if(ACTION_SAVE_TODAY.equals(i.getAction())){
@@ -49,7 +50,9 @@ public class ReminderReceiver extends BroadcastReceiver {
    Intent saveIntent=new Intent(c,ReminderReceiver.class).setAction(ACTION_SAVE_TODAY);
    PendingIntent savePending=PendingIntent.getBroadcast(c,102,saveIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
    n.addAction(android.R.drawable.checkbox_on_background,"Save Rs. 100",savePending);
-   n.setOngoing(true).setAutoCancel(false);
+   Intent restoreIntent=new Intent(c,ReminderReceiver.class).setAction(ACTION_RESTORE_REMINDER);
+   PendingIntent restorePending=PendingIntent.getBroadcast(c,103,restoreIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+   n.setDeleteIntent(restorePending).setOngoing(true).setAutoCancel(false);
   }else{
    n.setOngoing(false).setAutoCancel(true);
   }
