@@ -47,9 +47,6 @@ public class ReminderReceiver extends BroadcastReceiver {
    .setContentText(finalNotice?"The 8:10 PM deadline passed. Your goal estimate has been adjusted.":"You still have time to complete today's Rs. 100 saving. Tap Save Rs. 100 when completed.")
    .setContentIntent(content);
   if(!finalNotice){
-   Intent saveIntent=new Intent(c,ReminderReceiver.class).setAction(ACTION_SAVE_TODAY);
-   PendingIntent savePending=PendingIntent.getBroadcast(c,102,saveIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-   n.addAction(android.R.drawable.checkbox_on_background,"Save Rs. 100",savePending);
    Intent restoreIntent=new Intent(c,ReminderReceiver.class).setAction(ACTION_RESTORE_REMINDER);
    PendingIntent restorePending=PendingIntent.getBroadcast(c,103,restoreIntent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
    n.setDeleteIntent(restorePending).setOngoing(true).setAutoCancel(false);
